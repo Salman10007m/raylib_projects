@@ -1,7 +1,14 @@
 const r = require("raylib");
-const { drawBoardMarks, drawGrids, drawGameStatus } = require("./drawing");
-const { checkGameOver, checkTie } = require("./win-checker");
-const { handlePlayerMove, resetGame, createNewBoard } = require("./game");
+const {
+    drawBoardMarks,
+    drawGrids,
+    drawGameStatus,
+    drawResetText,
+} = require("./drawing");
+const { checkGameOver, checkTie } = require("./win_checker");
+const { resetGame } = require("./game");
+const { handlePlayerMove, handleBotMove } = require("./input");
+const { createNewBoard } = require("./board");
 
 const running = function () {
     return !r.WindowShouldClose();
@@ -52,7 +59,13 @@ const update = function (world) {
     }
 
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-        handlePlayerMove(world);
+        const isMoveValid = handlePlayerMove(world);
+
+        if (!isMoveValid) {
+            return;
+        }
+
+        handleBotMove(game);
         checkGameOver(game);
         checkTie(game);
     }
@@ -68,8 +81,7 @@ const draw = function (world) {
     drawGameStatus(game);
     drawGrids(boardSize, cell, boardArea);
     drawBoardMarks(boardSize, cell, boardArea, board);
-
-    r.DrawText("PRESS 'R' TO RESTART", 150, 680, 22, r.WHITE);
+    drawResetText();
 
     r.EndDrawing();
 };

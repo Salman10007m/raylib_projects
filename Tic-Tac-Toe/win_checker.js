@@ -8,7 +8,7 @@ const checkRowWin = function (game, row) {
     );
 };
 
-const checkColumWin = function (game, column) {
+const checkColumnWin = function (game, column) {
     const { board, prevPlayer } = game;
 
     return (
@@ -45,7 +45,7 @@ const checkDiagonalWin = function (game) {
 
 const isGameOver = function (game, index) {
     return (
-        checkColumWin(game, index) ||
+        checkColumnWin(game, index) ||
         checkRowWin(game, index) ||
         checkDiagonalWin(game)
     );

@@ -62,17 +62,29 @@ const drawGameStatus = function (game) {
     let message;
     let color = r.WHITE;
 
+    const currentPlayer = game.currentPlayer === "X" ? "human" : "Bot";
+    const prevPlayer = game.prevPlayer === "X" ? "human" : "Bot";
+
     if (game.over) {
-        message = `${game.prevPlayer} Wins!`;
+        message = `${prevPlayer} Wins!`;
         color = r.GREEN;
     } else if (game.tie) {
         message = "It's a Draw!";
         color = r.YELLOW;
     } else {
-        message = `${game.currentPlayer}'s Turn`;
+        message = `${currentPlayer}'s Turn`;
     }
 
     r.DrawText(message, 200, 30, 40, color);
 };
 
-module.exports = { drawBoardMarks, drawGameStatus, drawGrids };
+const drawResetText = function () {
+    r.DrawText("PRESS 'R' TO RESTART", 150, 680, 22, r.WHITE);
+};
+
+module.exports = {
+    drawBoardMarks,
+    drawGameStatus,
+    drawGrids,
+    drawResetText,
+};
