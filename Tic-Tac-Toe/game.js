@@ -1,19 +1,23 @@
-const board = require("./board");
+const r = require("raylib");
+const { getMatch } = require("./match");
 
-const placeMark = function (game, row, column) {
-    const move = { row, column };
+const getGame = () => {
+    const match = getMatch();
 
-    game.prevPlayer = game.currentPlayer;
-    game.board = board.placeMark(game.board, move, game.currentPlayer);
-    game.currentPlayer = board.getOpponent(game.currentPlayer);
+    return {
+        update: (dt) => {
+            if (r.IsKeyPressed(r.KEY_R)) {
+                match.restart();
+                return;
+            }
+
+            match.update(dt);
+        },
+
+        draw: () => {
+            match.draw();
+        },
+    };
 };
 
-const resetGame = function (game) {
-    game.board = board.createBoard();
-    game.currentPlayer = "X";
-    game.prevPlayer = "O";
-    game.over = false;
-    game.tie = false;
-};
-
-module.exports = { resetGame, placeMark };
+module.exports = { getGame };

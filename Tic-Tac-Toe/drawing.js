@@ -82,9 +82,20 @@ const drawResetText = function () {
     r.DrawText("PRESS 'R' TO RESTART", 150, 680, 22, r.WHITE);
 };
 
-module.exports = {
-    drawBoardMarks,
-    drawGameStatus,
-    drawGrids,
-    drawResetText,
+const drawMatch = function ({ cells, currentMark, result }) {
+    const boardArea = { x: 30, y: 100, width: 540, height: 540 };
+    const cell = { width: 180, height: 180 };
+    const { isOver, winner } = result;
+
+    drawGameStatus({
+        currentPlayer: currentMark,
+        prevPlayer: winner,
+        over: winner !== "",
+        tie: isOver && winner === "",
+    });
+    drawGrids(3, cell, boardArea);
+    drawBoardMarks(3, cell, boardArea, cells);
+    drawResetText();
 };
+
+module.exports = { drawMatch };

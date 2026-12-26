@@ -1,38 +1,17 @@
-const { GetMousePosition } = require("raylib");
-const { isCellAvailable } = require("./board");
-const { placeMark } = require("./game");
-const { getBestMove } = require("./bot");
+const r = require("raylib");
 
-const getCellFromMouse = function (mousePosition, cell, boardArea) {
-    const x = mousePosition.x - boardArea.x;
-    const y = mousePosition.y - boardArea.y;
+const BOARD_AREA = { x: 30, y: 100 };
+const CELL_SIZE = 180;
 
-    const column = Math.floor(x / cell.width);
-    const row = Math.floor(y / cell.height);
+const getClickedCell = () => {
+    if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
 
-    return [row, column];
+    const { x, y } = r.GetMousePosition();
+
+    return {
+        row: Math.floor((y - BOARD_AREA.y) / CELL_SIZE),
+        column: Math.floor((x - BOARD_AREA.x) / CELL_SIZE),
+    };
 };
 
-const handlePlayerMove = function (world) {
-    const { game, cell, boardArea } = world;
-    const { board } = game;
-    const mousePosition = GetMousePosition();
-
-    const [row, column] = getCellFromMouse(mousePosition, cell, boardArea);
-
-    if (isCellAvailable(board, { row, column })) {
-        placeMark(game, row, column);
-        return true;
-    }
-    return false;
-};
-
-const handleBotMove = function (game) {
-    const botMove = getBestMove(game.board);
-
-    if (botMove) {
-        placeMark(game, botMove.row, botMove.column);
-    }
-};
-
-module.exports = { handlePlayerMove, handleBotMove };
+module.exports = { getClickedCell };

@@ -1,120 +1,30 @@
 const r = require("raylib");
-const {
-    drawBoardMarks,
-    drawGrids,
-    drawGameStatus,
-    drawResetText,
-} = require("./drawing");
-const { getResult } = require("./win_checker");
-const { resetGame } = require("./game");
-const { handlePlayerMove, handleBotMove } = require("./input");
-const { createBoard } = require("./board");
-const BOT_DELAY = 0.6;
+const { getGame } = require("./game");
 
-const running = function () {
-    return !r.WindowShouldClose();
-};
+const running = () => !r.WindowShouldClose();
 
-const setup = function () {
-    const screen = { width: 600, height: 750, title: "Tic-Tac-Toe" };
-    const boardSize = 3;
-
-    const boardArea = {
-        x: 30,
-        y: 100,
-        width: 540,
-        height: 540,
-    };
-
-    const cell = {
-        width: boardArea.width / boardSize,
-        height: boardArea.height / boardSize,
-    };
-
-    const game = {
-        board: createBoard(),
-        size: boardSize,
-        currentPlayer: "X",
-        prevPlayer: "",
-        over: false,
-        tie: false,
-        botTimer: 0,
-    };
-
+const setup = () => {
     r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(screen.width, screen.height, screen.title);
+    r.InitWindow(600, 750, "Tic-Tac-Toe");
     r.SetTargetFPS(60);
 
-    return { cell, screen, boardArea, game };
+    return getGame();
 };
 
-const updateResult = function (game) {
-    const { isOver, winner } = getResult(game.board);
-
-    game.over = winner !== "";
-    game.tie = isOver && winner === "";
+const update = (game) => {
+    const dt = r.GetFrameTime();
+    game.update(dt);
 };
 
-const updateBot = function (game, dt) {
-    game.botTimer += dt;
-
-    if (game.botTimer < BOT_DELAY) {
-        return;
-    }
-
-    handleBotMove(game);
-    updateResult(game);
-    game.botTimer = 0;
-};
-
-const update = function (world) {
-    const { game } = world;
-
-    if (r.IsKeyPressed(r.KEY_R)) {
-        resetGame(game);
-        game.botTimer = 0;
-        return;
-    }
-
-    if (game.over || game.tie) {
-        return;
-    }
-
-    if (game.currentPlayer === "O") {
-        updateBot(game, r.GetFrameTime());
-        return;
-    }
-
-    if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-        if (handlePlayerMove(world)) {
-            updateResult(game);
-        }
-    }
-};
-
-const draw = function (world) {
-    const { cell, boardArea, game } = world;
-    const { board, size: boardSize } = game;
-
+const draw = (game) => {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
-
-    drawGameStatus(game);
-    drawGrids(boardSize, cell, boardArea);
-    drawBoardMarks(boardSize, cell, boardArea, board);
-    drawResetText();
-
+    game.draw();
     r.EndDrawing();
 };
 
-const teardown = function () {
+const teardown = () => {
     r.CloseWindow();
 };
 
-module.exports = {
-    running,
-    setup,
-    update,
-    draw,
-    teardown,
-};
+module.exports = { running, setup, update, draw, teardown };
