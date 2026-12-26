@@ -1,89 +1,38 @@
-const { getAvailableMoves } = require("./board");
-const { checkGameOver, checkTie } = require("./win_checker");
+const { getAvailableMoves, placeMark, getOpponent } = require("./board");
+const { getResult } = require("./win_checker");
 
-function evaluateBoard(board, player) {
-    const game = {
-        board: board,
-        prevPlayer: player,
-        size: 3,
-        over: false,
-        tie: false,
-    };
+const BOT_MARK = "O";
 
-    checkGameOver(game);
-    checkTie(game);
+const scoreResult = (board, winner) => {
+    if (winner === "") return 0;
 
-    if (game.over) {
-        return player === "O" ? 10 : -10;
-    }
-    if (game.tie) {
-        return 0;
+    const score = getAvailableMoves(board).length + 1;
+    return winner === BOT_MARK ? score : -score;
+};
+
+const minimax = (board, mark) => {
+    const { isOver, winner } = getResult(board);
+
+    if (isOver) {
+        return scoreResult(board, winner);
     }
 
-    return -1;
-}
+    const scores = getAvailableMoves(board).map((move) =>
+        minimax(placeMark(board, move, mark), getOpponent(mark)),
+    );
 
-function minimax(board, isMaximizing) {
-    const previousPlayer = isMaximizing ? "X" : "O";
-    const result = evaluateBoard(board, previousPlayer);
+    return mark === BOT_MARK ? Math.max(...scores) : Math.min(...scores);
+};
 
-    if (result !== -1) {
-        return result;
-    }
+const getBestMove = (board) => {
+    const scoredMoves = getAvailableMoves(board).map((move) => {
+        const nextBoard = placeMark(board, move, BOT_MARK);
+        return { move, score: minimax(nextBoard, getOpponent(BOT_MARK)) };
+    });
 
-    const availableMoves = getAvailableMoves(board);
-
-    if (isMaximizing) {
-        let maxScore = -Infinity;
-
-        for (const move of availableMoves) {
-            board[move.row][move.column] = "O";
-
-            const score = minimax(board, false);
-
-            board[move.row][move.column] = "";
-
-            maxScore = Math.max(maxScore, score);
-        }
-
-        return maxScore;
-    } else {
-        let minScore = Infinity;
-
-        for (const move of availableMoves) {
-            board[move.row][move.column] = "X";
-
-            const score = minimax(board, true);
-
-            board[move.row][move.column] = "";
-
-            minScore = Math.min(minScore, score);
-        }
-
-        return minScore;
-    }
-}
-
-function getBestMove(board) {
-    let bestScore = -Infinity;
-    let bestMove;
-
-    const availableMoves = getAvailableMoves(board);
-
-    for (const move of availableMoves) {
-        board[move.row][move.column] = "O";
-
-        const score = minimax(board, false);
-
-        board[move.row][move.column] = "";
-
-        if (score > bestScore) {
-            bestScore = score;
-            bestMove = move;
-        }
-    }
-
-    return bestMove;
-}
+    return scoredMoves.reduce((best, each) =>
+        each.score > best.score ? each : best,
+    ).move;
+};
 
 module.exports = { getBestMove };

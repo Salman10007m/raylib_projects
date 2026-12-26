@@ -1,31 +1,42 @@
-const createNewBoard = function () {
-    return [
-        ["", "", ""],
-        ["", "", ""],
-        ["", "", ""],
-    ];
-};
+const createBoard = () => [
+    ["", "", ""],
+    ["", "", ""],
+    ["", "", ""],
+];
 
-const isCellValid = function (row, column, boardSize) {
-    return row < boardSize && row >= 0 && column < boardSize && column >= 0;
-};
+const getOpponent = (mark) => (mark === "X" ? "O" : "X");
 
-const isCellAvailable = function (row, column, boardSize, board) {
-    return isCellValid(row, column, boardSize) && board[row][column] === "";
-};
+const isCellValid = (board, { row, column }) =>
+    row >= 0 && row < board.length && column >= 0 && column < board.length;
 
-function getAvailableMoves(board) {
-    const availableMoves = [];
+const isCellAvailable = (board, cell) =>
+    isCellValid(board, cell) && board[cell.row][cell.column] === "";
+
+const getAvailableMoves = (board) => {
+    const moves = [];
 
     for (let row = 0; row < board.length; row++) {
-        for (let column = 0; column < board[row].length; column++) {
+        for (let column = 0; column < board.length; column++) {
             if (board[row][column] === "") {
-                availableMoves.push({ row, column });
+                moves.push({ row, column });
             }
         }
     }
 
-    return availableMoves;
-}
+    return moves;
+};
 
-module.exports = { createNewBoard, isCellAvailable, getAvailableMoves };
+const placeMark = (board, move, mark) =>
+    board.map((cells, row) =>
+        cells.map((cell, column) =>
+            row === move.row && column === move.column ? mark : cell,
+        ),
+    );
+
+module.exports = {
+    createBoard,
+    getOpponent,
+    isCellAvailable,
+    getAvailableMoves,
+    placeMark,
+};

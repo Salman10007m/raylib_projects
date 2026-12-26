@@ -15,12 +15,12 @@ const getCellFromMouse = function (mousePosition, cell, boardArea) {
 
 const handlePlayerMove = function (world) {
     const { game, cell, boardArea } = world;
-    const { board, size: boardSize } = game;
+    const { board } = game;
     const mousePosition = GetMousePosition();
 
     const [row, column] = getCellFromMouse(mousePosition, cell, boardArea);
 
-    if (isCellAvailable(row, column, boardSize, board)) {
+    if (isCellAvailable(board, { row, column })) {
         placeMark(game, row, column);
         return true;
     }

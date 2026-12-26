@@ -5,10 +5,10 @@ const {
     drawGameStatus,
     drawResetText,
 } = require("./drawing");
-const { checkGameOver, checkTie } = require("./win_checker");
+const { getResult } = require("./win_checker");
 const { resetGame } = require("./game");
 const { handlePlayerMove, handleBotMove } = require("./input");
-const { createNewBoard } = require("./board");
+const { createBoard } = require("./board");
 
 const running = function () {
     return !r.WindowShouldClose();
@@ -31,7 +31,7 @@ const setup = function () {
     };
 
     const game = {
-        board: createNewBoard(),
+        board: createBoard(),
         size: boardSize,
         currentPlayer: "X",
         prevPlayer: "",
@@ -44,6 +44,13 @@ const setup = function () {
     r.SetTargetFPS(60);
 
     return { cell, screen, boardArea, game };
+};
+
+const updateResult = function (game) {
+    const { isOver, winner } = getResult(game.board);
+
+    game.over = winner !== "";
+    game.tie = isOver && winner === "";
 };
 
 const update = function (world) {
@@ -65,9 +72,15 @@ const update = function (world) {
             return;
         }
 
+        updateResult(game);
+
+        // The bot must not move after the match has ended.
+        if (game.over || game.tie) {
+            return;
+        }
+
         handleBotMove(game);
-        checkGameOver(game);
-        checkTie(game);
+        updateResult(game);
     }
 };
 
