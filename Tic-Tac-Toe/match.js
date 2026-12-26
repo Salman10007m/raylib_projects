@@ -1,4 +1,4 @@
-const { BOT_DELAY } = require("./config");
+const { BOT_DELAY, WRONG_MOVE_TIME } = require("./config");
 const board = require("./board");
 const { getResult } = require("./win_checker");
 const { getBestMove } = require("./bot");
@@ -9,11 +9,13 @@ const getMatch = (players, sounds) => {
     let cells;
     let currentMark;
     let botTimer;
+    let wrongMove; // the taken cell that was clicked, if any
 
     const restart = () => {
         cells = board.createBoard();
         currentMark = "X";
         botTimer = 0;
+        wrongMove = undefined;
     };
 
     const playResultSound = () => {
@@ -34,6 +36,22 @@ const getMatch = (players, sounds) => {
         playResultSound();
     };
 
+    const rejectMove = (cell) => {
+        wrongMove = { ...cell, timeLeft: WRONG_MOVE_TIME };
+        sounds.play("error");
+    };
+
+    const updateWrongMove = (dt) => {
+        if (!wrongMove) return;
+
+        wrongMove.timeLeft = wrongMove.timeLeft - dt;
+
+        if (wrongMove.timeLeft <= 0) {
+            wrongMove = undefined;
+        }
+    };
+
+    // Counts frame time, so the window keeps drawing while the bot waits.
     const updateBot = (dt) => {
         botTimer = botTimer + dt;
 
@@ -48,7 +66,7 @@ const getMatch = (players, sounds) => {
         if (!cell) return;
 
         if (!board.isCellAvailable(cells, cell)) {
-            sounds.play("error");
+            rejectMove(cell);
             return;
         }
 
@@ -61,6 +79,8 @@ const getMatch = (players, sounds) => {
         restart,
 
         update: (dt) => {
+            updateWrongMove(dt);
+
             if (getResult(cells).isOver) return;
 
             if (players[currentMark].isBot) {
@@ -73,7 +93,7 @@ const getMatch = (players, sounds) => {
 
         draw: () => {
             const result = getResult(cells);
-            drawMatch({ cells, currentMark, players, result });
+            drawMatch({ cells, currentMark, players, result, wrongMove });
         },
     };
 };

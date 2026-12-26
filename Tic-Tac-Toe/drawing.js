@@ -4,14 +4,16 @@ const { SCREEN, COLORS, BUTTONS, NAME_FIELDS } = config;
 const { BOARD_AREA, CELL_SIZE } = config;
 
 const CENTER_X = SCREEN.width / 2;
+const SHAKE_DISTANCE = 9;
+const SHAKE_SPEED = 60;
 
 const drawCenteredText = (text, centerX, y, size, color) => {
     const x = Math.round(centerX - r.MeasureText(text, size) / 2);
     r.DrawText(text, x, y, size, color);
 };
 
-const drawPanel = (area, color) => {
-    r.DrawRectangleRounded(area, 0.2, 8, color);
+const drawPanel = (rect, color) => {
+    r.DrawRectangleRounded(rect, 0.2, 8, color);
 };
 
 const drawBorderedPanel = (area, borderColor) => {
@@ -63,16 +65,21 @@ const drawCross = ({ x, y }, size, color) => {
     );
 };
 
+const drawRing = (size, center) => {
+    const radius = size * 0.58;
+    const inner = radius - size / 6;
+    r.DrawRing(center, inner, radius, 0, 360, 48, COLORS.o);
+};
+
 const drawMark = (mark, center, size) => {
     if (mark === "X") {
         drawCross(center, size, COLORS.x);
     }
 
     if (mark === "O") {
-        const radius = size * 0.58;
-        const inner = radius - size / 6;
-        r.DrawRing(center, inner, radius, 0, 360, 48, COLORS.o);
+        drawRing(size, center);
     }
+    b;
 };
 
 const drawTitle = (subtitle) => {
@@ -179,16 +186,44 @@ const drawWinningCells = (line) => {
     });
 };
 
-const drawMarks = (cells) => {
+const getShakenCenter = (row, column, wrongMove) => {
+    const center = getCellCenter(row, column);
+    const isWrong =
+        wrongMove && wrongMove.row === row && wrongMove.column === column;
+
+    if (!isWrong) return center;
+
+    const shift = Math.sin(wrongMove.timeLeft * SHAKE_SPEED) * SHAKE_DISTANCE;
+
+    return { x: center.x + shift, y: center.y };
+};
+
+const drawWrongCell = (wrongMove) => {
+    if (!wrongMove) return;
+
+    const { row, column } = wrongMove;
+    const { x, y } = getShakenCenter(row, column, wrongMove);
+    const size = CELL_SIZE - 25;
+    const rect = {
+        x: x - size / 2,
+        y: y - size / 2,
+        width: size,
+        height: size,
+    };
+
+    drawPanel(rect, COLORS.wrong);
+};
+
+const drawMarks = (cells, wrongMove) => {
     cells.forEach((marks, row) => {
         marks.forEach((mark, column) => {
-            drawMark(mark, getCellCenter(row, column), 90);
+            drawMark(mark, getShakenCenter(row, column, wrongMove), 90);
         });
     });
 };
 
 const drawMatch = (match) => {
-    const { cells, currentMark, players, result } = match;
+    const { cells, currentMark, players, result, wrongMove } = match;
     const isTurn = (mark) => !result.isOver && mark === currentMark;
 
     drawBackground();
@@ -197,7 +232,8 @@ const drawMatch = (match) => {
     drawStatus(match);
     drawGrid();
     drawWinningCells(result.line);
-    drawMarks(cells);
+    drawWrongCell(wrongMove);
+    drawMarks(cells, wrongMove);
     drawButton(BUTTONS.restart, "Restart (R)", COLORS.gridLine);
     drawButton(BUTTONS.menu, "Main Menu (M)", COLORS.gridLine);
 };

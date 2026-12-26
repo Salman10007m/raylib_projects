@@ -9,6 +9,7 @@ const SCREEN = { width: 600, height: 780, title: "Tic-Tac-Toe", fps: 60 };
 const CELL_SIZE = 180;
 const BOARD_AREA = { x: 30, y: 170, width: 540, height: 540 };
 const BOT_DELAY = 0.6;
+const WRONG_MOVE_TIME = 0.4;
 const BOT_NAME = "Byte";
 const MAX_NAME_LENGTH = 12;
 
@@ -24,6 +25,7 @@ const COLORS = {
     highlight: color(255, 196, 77),
     highlightFill: color(255, 196, 77, 50),
     darkText: color(20, 24, 48),
+    wrong: color(140, 24, 44),
 };
 
 const BUTTONS = {
@@ -45,6 +47,7 @@ module.exports = {
     CELL_SIZE,
     BOARD_AREA,
     BOT_DELAY,
+    WRONG_MOVE_TIME,
     BOT_NAME,
     MAX_NAME_LENGTH,
     COLORS,
