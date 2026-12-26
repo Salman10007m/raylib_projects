@@ -28,6 +28,7 @@ const COLORS = {
 
 const BUTTONS = {
     onePlayer: { x: 150, y: 370, width: 300, height: 70 },
+    twoPlayers: { x: 150, y: 460, width: 300, height: 70 },
     start: { x: 150, y: 530, width: 300, height: 64 },
     back: { x: 225, y: 615, width: 150, height: 46 },
     restart: { x: 30, y: 724, width: 260, height: 42 },

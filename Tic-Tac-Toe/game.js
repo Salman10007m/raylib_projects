@@ -1,26 +1,53 @@
 const r = require("raylib");
+const { BUTTONS } = require("./config");
+const { getMenu } = require("./menu");
 const { getMatch } = require("./match");
 const { isClicked } = require("./input");
-const { BUTTONS, BOT_NAME } = require("./config");
 
 const getGame = () => {
-    const match = getMatch({
-        X: { name: "Human", isBot: false },
-        O: { name: BOT_NAME, isBot: true },
-    });
+    const menu = getMenu();
+    let match;
+
+    const updateMenu = () => {
+        const players = menu.update();
+
+        if (players) {
+            match = getMatch(players);
+        }
+    };
+
+    const updateMatch = (dt) => {
+        if (r.IsKeyPressed(r.KEY_M) || isClicked(BUTTONS.menu)) {
+            match = undefined;
+            menu.reset();
+            return;
+        }
+
+        if (r.IsKeyPressed(r.KEY_R) || isClicked(BUTTONS.restart)) {
+            match.restart();
+            return;
+        }
+
+        match.update(dt);
+    };
 
     return {
         update: (dt) => {
-            if (r.IsKeyPressed(r.KEY_R) || isClicked(BUTTONS.restart)) {
-                match.restart();
+            if (match) {
+                updateMatch(dt);
                 return;
             }
 
-            match.update(dt);
+            updateMenu();
         },
 
         draw: () => {
-            match.draw();
+            if (match) {
+                match.draw();
+                return;
+            }
+
+            menu.draw();
         },
     };
 };
