@@ -9,6 +9,7 @@ const { getResult } = require("./win_checker");
 const { resetGame } = require("./game");
 const { handlePlayerMove, handleBotMove } = require("./input");
 const { createBoard } = require("./board");
+const BOT_DELAY = 0.6;
 
 const running = function () {
     return !r.WindowShouldClose();
@@ -37,6 +38,7 @@ const setup = function () {
         prevPlayer: "",
         over: false,
         tie: false,
+        botTimer: 0,
     };
 
     r.SetTraceLogLevel(r.LOG_NONE);
@@ -53,11 +55,24 @@ const updateResult = function (game) {
     game.tie = isOver && winner === "";
 };
 
+const updateBot = function (game, dt) {
+    game.botTimer += dt;
+
+    if (game.botTimer < BOT_DELAY) {
+        return;
+    }
+
+    handleBotMove(game);
+    updateResult(game);
+    game.botTimer = 0;
+};
+
 const update = function (world) {
     const { game } = world;
 
     if (r.IsKeyPressed(r.KEY_R)) {
         resetGame(game);
+        game.botTimer = 0;
         return;
     }
 
@@ -65,22 +80,15 @@ const update = function (world) {
         return;
     }
 
+    if (game.currentPlayer === "O") {
+        updateBot(game, r.GetFrameTime());
+        return;
+    }
+
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-        const isMoveValid = handlePlayerMove(world);
-
-        if (!isMoveValid) {
-            return;
+        if (handlePlayerMove(world)) {
+            updateResult(game);
         }
-
-        updateResult(game);
-
-        // The bot must not move after the match has ended.
-        if (game.over || game.tie) {
-            return;
-        }
-
-        handleBotMove(game);
-        updateResult(game);
     }
 };
 
