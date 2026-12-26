@@ -1,12 +1,11 @@
+const { BOT_DELAY } = require("./config");
 const board = require("./board");
 const { getResult } = require("./win_checker");
 const { getBestMove } = require("./bot");
 const { getClickedCell } = require("./input");
 const { drawMatch } = require("./drawing");
 
-const BOT_DELAY = 0.6;
-
-const getMatch = () => {
+const getMatch = (players) => {
     let cells;
     let currentMark;
     let botTimer;
@@ -40,12 +39,14 @@ const getMatch = () => {
     };
 
     restart();
+
     return {
         restart,
+
         update: (dt) => {
             if (getResult(cells).isOver) return;
 
-            if (currentMark === "O") {
+            if (players[currentMark].isBot) {
                 updateBot(dt);
                 return;
             }
@@ -54,7 +55,8 @@ const getMatch = () => {
         },
 
         draw: () => {
-            drawMatch({ cells, currentMark, result: getResult(cells) });
+            const result = getResult(cells);
+            drawMatch({ cells, currentMark, players, result });
         },
     };
 };

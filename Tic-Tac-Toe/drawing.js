@@ -1,101 +1,205 @@
 const r = require("raylib");
+const config = require("./config");
+const { SCREEN, COLORS, BUTTONS, NAME_FIELDS } = config;
+const { BOARD_AREA, CELL_SIZE } = config;
 
-const drawVerticalLine = function (lineIndex, cell, boardArea) {
-    const x = boardArea.x + lineIndex * cell.width;
+const CENTER_X = SCREEN.width / 2;
 
-    const startPosition = { x, y: boardArea.y };
-    const endPosition = {
-        x,
-        y: boardArea.y + boardArea.height,
+const drawCenteredText = (text, centerX, y, size, color) => {
+    const x = Math.round(centerX - r.MeasureText(text, size) / 2);
+    r.DrawText(text, x, y, size, color);
+};
+
+const drawPanel = (area, color) => {
+    r.DrawRectangleRounded(area, 0.2, 8, color);
+};
+
+const drawBorderedPanel = (area, borderColor) => {
+    const border = {
+        x: area.x - 3,
+        y: area.y - 3,
+        width: area.width + 6,
+        height: area.height + 6,
     };
 
-    r.DrawLineEx(startPosition, endPosition, 10, r.WHITE);
+    drawPanel(border, borderColor);
+    drawPanel(area, COLORS.panel);
 };
 
-const drawHorizontalLine = function (lineIndex, cell, boardArea) {
-    const y = boardArea.y + lineIndex * cell.height;
+const drawButton = (area, label, borderColor) => {
+    const size = 22;
+    const y = area.y + (area.height - size) / 2;
 
-    const startPosition = { x: boardArea.x, y };
-    const endPosition = {
-        x: boardArea.x + boardArea.width,
-        y,
-    };
-
-    r.DrawLineEx(startPosition, endPosition, 10, r.WHITE);
+    drawBorderedPanel(area, borderColor);
+    drawCenteredText(label, area.x + area.width / 2, y, size, COLORS.text);
 };
 
-const drawGrid = function (lineIndex, cell, boardArea) {
-    drawHorizontalLine(lineIndex, cell, boardArea);
-    drawVerticalLine(lineIndex, cell, boardArea);
+const drawBackground = () => {
+    r.DrawRectangleGradientV(
+        0,
+        0,
+        SCREEN.width,
+        SCREEN.height,
+        COLORS.backgroundTop,
+        COLORS.backgroundBottom,
+    );
 };
 
-const drawGrids = function (boardSize, cell, boardArea) {
-    for (let lineIndex = 0; lineIndex <= boardSize; lineIndex++) {
-        drawGrid(lineIndex, cell, boardArea);
+const drawCross = ({ x, y }, size, color) => {
+    const half = size / 2;
+    const thickness = size / 6;
+
+    r.DrawLineEx(
+        { x: x - half, y: y - half },
+        { x: x + half, y: y + half },
+        thickness,
+        color,
+    );
+    r.DrawLineEx(
+        { x: x + half, y: y - half },
+        { x: x - half, y: y + half },
+        thickness,
+        color,
+    );
+};
+
+const drawMark = (mark, center, size) => {
+    if (mark === "X") {
+        drawCross(center, size, COLORS.x);
+    }
+
+    if (mark === "O") {
+        const radius = size * 0.58;
+        const inner = radius - size / 6;
+        r.DrawRing(center, inner, radius, 0, 360, 48, COLORS.o);
     }
 };
 
-const calculateTextPosition = function (index, size, offset) {
-    return index * size + size / 2 - offset;
+const drawTitle = (subtitle) => {
+    drawCenteredText("TIC-TAC-TOE", CENTER_X, 90, 56, COLORS.text);
+    drawCenteredText(subtitle, CENTER_X, 165, 22, COLORS.mutedText);
 };
 
-const drawMark = function (board, cell, boardArea, row, column) {
-    if (board[row][column] === "") {
-        return;
-    }
-
-    const centerX = boardArea.x + calculateTextPosition(column, cell.width, 45);
-    const centerY = boardArea.y + calculateTextPosition(row, cell.height, 70);
-
-    r.DrawText(`${board[row][column]}`, centerX, centerY, 150, r.WHITE);
+const drawModeChoice = () => {
+    drawBackground();
+    drawTitle("Three in a row wins");
+    drawMark("X", { x: 230, y: 270 }, 80);
+    drawMark("O", { x: 370, y: 270 }, 80);
+    drawButton(BUTTONS.onePlayer, "One Player", COLORS.x);
+    drawButton(BUTTONS.twoPlayers, "Two Players", COLORS.o);
 };
 
-const drawBoardMarks = function (boardSize, cell, boardArea, board) {
-    for (let row = 0; row < boardSize; row++) {
-        for (let column = 0; column < boardSize; column++) {
-            drawMark(board, cell, boardArea, row, column);
-        }
-    }
+const drawNameField = (name, index, isActive) => {
+    const field = NAME_FIELDS[index];
+    const label = index === 0 ? "Player 1 name (X)" : "Player 2 name (O)";
+    const cursor = isActive ? "_" : "";
+    const borderColor = isActive ? COLORS.highlight : COLORS.gridLine;
+
+    r.DrawText(label, field.x, field.y - 30, 20, COLORS.mutedText);
+    drawBorderedPanel(field, borderColor);
+    r.DrawText(`${name}${cursor}`, field.x + 18, field.y + 17, 26, COLORS.text);
 };
 
-const drawGameStatus = function (game) {
-    let message;
-    let color = r.WHITE;
-
-    const currentPlayer = game.currentPlayer === "X" ? "human" : "Bot";
-    const prevPlayer = game.prevPlayer === "X" ? "human" : "Bot";
-
-    if (game.over) {
-        message = `${prevPlayer} Wins!`;
-        color = r.GREEN;
-    } else if (game.tie) {
-        message = "It's a Draw!";
-        color = r.YELLOW;
-    } else {
-        message = `${currentPlayer}'s Turn`;
-    }
-
-    r.DrawText(message, 200, 30, 40, color);
-};
-
-const drawResetText = function () {
-    r.DrawText("PRESS 'R' TO RESTART", 150, 680, 22, r.WHITE);
-};
-
-const drawMatch = function ({ cells, currentMark, result }) {
-    const boardArea = { x: 30, y: 100, width: 540, height: 540 };
-    const cell = { width: 180, height: 180 };
-    const { isOver, winner } = result;
-
-    drawGameStatus({
-        currentPlayer: currentMark,
-        prevPlayer: winner,
-        over: winner !== "",
-        tie: isOver && winner === "",
+const drawNameEntry = (names, activeField) => {
+    drawBackground();
+    drawTitle(names.length === 1 ? "You against Byte" : "Two players");
+    names.forEach((name, index) => {
+        drawNameField(name, index, index === activeField);
     });
-    drawGrids(3, cell, boardArea);
-    drawBoardMarks(3, cell, boardArea, cells);
-    drawResetText();
+    drawButton(BUTTONS.start, "Start Game", COLORS.highlight);
+    drawButton(BUTTONS.back, "Back", COLORS.gridLine);
 };
 
-module.exports = { drawMatch };
+const getCellCenter = (row, column) => ({
+    x: BOARD_AREA.x + column * CELL_SIZE + CELL_SIZE / 2,
+    y: BOARD_AREA.y + row * CELL_SIZE + CELL_SIZE / 2,
+});
+
+const drawPlayerCard = (player, mark, x, isActive) => {
+    const area = { x, y: 20, width: 260, height: 70 };
+    const markColor = mark === "X" ? COLORS.x : COLORS.o;
+    const borderColor = isActive ? markColor : COLORS.panel;
+
+    drawBorderedPanel(area, borderColor);
+    drawMark(mark, { x: x + 34, y: 55 }, 28);
+    r.DrawText(player.name, x + 66, 44, 22, COLORS.text);
+};
+
+const getStatus = ({ currentMark, players, result }) => {
+    if (result.winner) {
+        return `${players[result.winner].name} (${result.winner}) wins!`;
+    }
+
+    if (result.isOver) return "It's a draw!";
+
+    const { name, isBot } = players[currentMark];
+    return isBot ? `${name} is thinking...` : `${name}'s turn (${currentMark})`;
+};
+
+const drawStatus = (match) => {
+    const area = { x: 30, y: 108, width: 540, height: 46 };
+    const { isOver } = match.result;
+    const color = isOver ? COLORS.darkText : COLORS.text;
+
+    if (isOver) {
+        drawPanel(area, COLORS.highlight);
+    }
+
+    drawCenteredText(getStatus(match), CENTER_X, 118, 26, color);
+};
+
+const drawGrid = () => {
+    drawPanel(BOARD_AREA, COLORS.panel);
+
+    for (let index = 1; index < 3; index++) {
+        const x = BOARD_AREA.x + index * CELL_SIZE;
+        const y = BOARD_AREA.y + index * CELL_SIZE;
+        const top = { x, y: BOARD_AREA.y + 20 };
+        const bottom = { x, y: BOARD_AREA.y + BOARD_AREA.height - 20 };
+        const left = { x: BOARD_AREA.x + 20, y };
+        const right = { x: BOARD_AREA.x + BOARD_AREA.width - 20, y };
+
+        r.DrawLineEx(top, bottom, 6, COLORS.gridLine);
+        r.DrawLineEx(left, right, 6, COLORS.gridLine);
+    }
+};
+
+const drawWinningCells = (line) => {
+    line.forEach(([row, column]) => {
+        const { x, y } = getCellCenter(row, column);
+        const size = CELL_SIZE - 20;
+        const area = {
+            x: x - size / 2,
+            y: y - size / 2,
+            width: size,
+            height: size,
+        };
+
+        drawPanel(area, COLORS.highlightFill);
+    });
+};
+
+const drawMarks = (cells) => {
+    cells.forEach((marks, row) => {
+        marks.forEach((mark, column) => {
+            drawMark(mark, getCellCenter(row, column), 90);
+        });
+    });
+};
+
+const drawMatch = (match) => {
+    const { cells, currentMark, players, result } = match;
+    const isTurn = (mark) => !result.isOver && mark === currentMark;
+
+    drawBackground();
+    drawPlayerCard(players.X, "X", 30, isTurn("X"));
+    drawPlayerCard(players.O, "O", 310, isTurn("O"));
+    drawStatus(match);
+    drawGrid();
+    drawWinningCells(result.line);
+    drawMarks(cells);
+    drawButton(BUTTONS.restart, "Restart (R)", COLORS.gridLine);
+    drawButton(BUTTONS.menu, "Main Menu (M)", COLORS.gridLine);
+};
+
+module.exports = { drawModeChoice, drawNameEntry, drawMatch };

@@ -1,24 +1,23 @@
 const r = require("raylib");
+const { SCREEN } = require("./config");
 const { getGame } = require("./game");
 
 const running = () => !r.WindowShouldClose();
 
 const setup = () => {
     r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(600, 750, "Tic-Tac-Toe");
-    r.SetTargetFPS(60);
+    r.InitWindow(SCREEN.width, SCREEN.height, SCREEN.title);
+    r.SetTargetFPS(SCREEN.fps);
 
     return getGame();
 };
 
 const update = (game) => {
-    const dt = r.GetFrameTime();
-    game.update(dt);
+    game.update(r.GetFrameTime());
 };
 
 const draw = (game) => {
     r.BeginDrawing();
-    r.ClearBackground(r.BLACK);
     game.draw();
     r.EndDrawing();
 };

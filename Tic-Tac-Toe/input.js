@@ -1,10 +1,12 @@
 const r = require("raylib");
+const { BOARD_AREA, CELL_SIZE, MAX_NAME_LENGTH } = require("./config");
 
-const BOARD_AREA = { x: 30, y: 100 };
-const CELL_SIZE = 180;
+const isClicked = (area) =>
+    r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT) &&
+    r.CheckCollisionPointRec(r.GetMousePosition(), area);
 
 const getClickedCell = () => {
-    if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
+    if (!isClicked(BOARD_AREA)) return;
 
     const { x, y } = r.GetMousePosition();
 
@@ -14,4 +16,23 @@ const getClickedCell = () => {
     };
 };
 
-module.exports = { getClickedCell };
+const readName = (name) => {
+    let typed = name;
+    let code = r.GetCharPressed();
+
+    while (code > 0) {
+        if (code >= 32 && code <= 126) {
+            typed = typed + String.fromCharCode(code);
+        }
+
+        code = r.GetCharPressed();
+    }
+
+    if (r.IsKeyPressed(r.KEY_BACKSPACE)) {
+        typed = typed.slice(0, -1);
+    }
+
+    return typed.slice(0, MAX_NAME_LENGTH);
+};
+
+module.exports = { isClicked, getClickedCell, readName };
