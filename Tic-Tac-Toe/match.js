@@ -9,7 +9,7 @@ const getMatch = (players, sounds) => {
     let cells;
     let currentMark;
     let botTimer;
-    let wrongMove; // the taken cell that was clicked, if any
+    let wrongMove;
 
     const restart = () => {
         cells = board.createBoard();
@@ -51,7 +51,6 @@ const getMatch = (players, sounds) => {
         }
     };
 
-    // Counts frame time, so the window keeps drawing while the bot waits.
     const updateBot = (dt) => {
         botTimer = botTimer + dt;
 

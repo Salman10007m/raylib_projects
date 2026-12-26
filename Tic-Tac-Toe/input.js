@@ -18,6 +18,7 @@ const getClickedCell = () => {
 
 const readName = (name) => {
     let typed = name;
+    ("s");
     let code = r.GetCharPressed();
 
     while (code > 0) {

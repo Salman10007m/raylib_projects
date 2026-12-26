@@ -1,7 +1,7 @@
 const r = require("raylib");
 const config = require("./config");
 const { SCREEN, COLORS, BUTTONS, NAME_FIELDS } = config;
-const { BOARD_AREA, CELL_SIZE } = config;
+const { BOARD_AREA, CELL_SIZE, BOT_NAME } = config;
 
 const CENTER_X = SCREEN.width / 2;
 const SHAKE_DISTANCE = 9;
@@ -16,24 +16,24 @@ const drawPanel = (rect, color) => {
     r.DrawRectangleRounded(rect, 0.2, 8, color);
 };
 
-const drawBorderedPanel = (area, borderColor) => {
+const drawBorderedPanel = (rect, borderColor) => {
     const border = {
-        x: area.x - 3,
-        y: area.y - 3,
-        width: area.width + 6,
-        height: area.height + 6,
+        x: rect.x - 3,
+        y: rect.y - 3,
+        width: rect.width + 6,
+        height: rect.height + 6,
     };
 
     drawPanel(border, borderColor);
-    drawPanel(area, COLORS.panel);
+    drawPanel(rect, COLORS.panel);
 };
 
-const drawButton = (area, label, borderColor) => {
+const drawButton = (rect, label, borderColor) => {
     const size = 22;
-    const y = area.y + (area.height - size) / 2;
+    const y = rect.y + (rect.height - size) / 2;
 
-    drawBorderedPanel(area, borderColor);
-    drawCenteredText(label, area.x + area.width / 2, y, size, COLORS.text);
+    drawBorderedPanel(rect, borderColor);
+    drawCenteredText(label, rect.x + rect.width / 2, y, size, COLORS.text);
 };
 
 const drawBackground = () => {
@@ -65,10 +65,10 @@ const drawCross = ({ x, y }, size, color) => {
     );
 };
 
-const drawRing = (size, center) => {
+const drawRing = (size, center, color) => {
     const radius = size * 0.58;
     const inner = radius - size / 6;
-    r.DrawRing(center, inner, radius, 0, 360, 48, COLORS.o);
+    r.DrawRing(center, inner, radius, 0, 360, 48, color);
 };
 
 const drawMark = (mark, center, size) => {
@@ -77,9 +77,8 @@ const drawMark = (mark, center, size) => {
     }
 
     if (mark === "O") {
-        drawRing(size, center);
+        drawRing(size, center, COLORS.o);
     }
-    b;
 };
 
 const drawTitle = (subtitle) => {
@@ -107,12 +106,16 @@ const drawNameField = (name, index, isActive) => {
     r.DrawText(`${name}${cursor}`, field.x + 18, field.y + 17, 26, COLORS.text);
 };
 
-const drawNameEntry = (names, activeField) => {
-    drawBackground();
-    drawTitle(names.length === 1 ? "You against Byte" : "Two players");
+const drawNameFields = (names, activeField) => {
     names.forEach((name, index) => {
         drawNameField(name, index, index === activeField);
     });
+};
+
+const drawNameEntry = (names, activeField) => {
+    drawBackground();
+    drawTitle(names.length === 1 ? `You against ${BOT_NAME}` : "Two players");
+    drawNameFields(names, activeField);
     drawButton(BUTTONS.start, "Start Game", COLORS.highlight);
     drawButton(BUTTONS.back, "Back", COLORS.gridLine);
 };
@@ -144,12 +147,12 @@ const getStatus = ({ currentMark, players, result }) => {
 };
 
 const drawStatus = (match) => {
-    const area = { x: 30, y: 108, width: 540, height: 46 };
+    const rect = { x: 30, y: 108, width: 540, height: 46 };
     const { isOver } = match.result;
     const color = isOver ? COLORS.darkText : COLORS.text;
 
     if (isOver) {
-        drawPanel(area, COLORS.highlight);
+        drawPanel(rect, COLORS.highlight);
     }
 
     drawCenteredText(getStatus(match), CENTER_X, 118, 26, color);
@@ -175,14 +178,14 @@ const drawWinningCells = (line) => {
     line.forEach(([row, column]) => {
         const { x, y } = getCellCenter(row, column);
         const size = CELL_SIZE - 20;
-        const area = {
+        const rect = {
             x: x - size / 2,
             y: y - size / 2,
             width: size,
             height: size,
         };
 
-        drawPanel(area, COLORS.highlightFill);
+        drawPanel(rect, COLORS.highlightFill);
     });
 };
 
@@ -193,7 +196,7 @@ const getShakenCenter = (row, column, wrongMove) => {
 
     if (!isWrong) return center;
 
-    const shift = Math.sin(wrongMove.timeLeft * SHAKE_SPEED) * SHAKE_DISTANCE;
+    const shift = Math.sin(wrongMove.timeLeft * 100) * SHAKE_DISTANCE;
 
     return { x: center.x + shift, y: center.y };
 };

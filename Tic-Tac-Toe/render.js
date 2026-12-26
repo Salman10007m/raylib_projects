@@ -2,7 +2,6 @@ const r = require("raylib");
 const { SCREEN } = require("./config");
 const { getGame } = require("./game");
 const { getSounds } = require("./sound");
-
 const running = () => !r.WindowShouldClose();
 
 const setup = () => {

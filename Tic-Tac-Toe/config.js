@@ -10,7 +10,7 @@ const CELL_SIZE = 180;
 const BOARD_AREA = { x: 30, y: 170, width: 540, height: 540 };
 const BOT_DELAY = 0.6;
 const WRONG_MOVE_TIME = 0.4;
-const BOT_NAME = "Byte";
+const BOT_NAME = "Deepak";
 const MAX_NAME_LENGTH = 12;
 
 const COLORS = {
