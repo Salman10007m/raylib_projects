@@ -5,7 +5,7 @@ const { getBestMove } = require("./bot");
 const { getClickedCell } = require("./input");
 const { drawMatch } = require("./drawing");
 
-const getMatch = (players) => {
+const getMatch = (players, sounds) => {
     let cells;
     let currentMark;
     let botTimer;
@@ -16,10 +16,22 @@ const getMatch = (players) => {
         botTimer = 0;
     };
 
+    const playResultSound = () => {
+        const { isOver, winner } = getResult(cells);
+
+        if (!isOver) {
+            sounds.play("move");
+            return;
+        }
+
+        sounds.play(winner ? "win" : "draw");
+    };
+
     const makeMove = (move) => {
         cells = board.placeMark(cells, move, currentMark);
         currentMark = board.getOpponent(currentMark);
         botTimer = 0;
+        playResultSound();
     };
 
     const updateBot = (dt) => {
@@ -33,9 +45,14 @@ const getMatch = (players) => {
     const updateHuman = () => {
         const cell = getClickedCell();
 
-        if (cell && board.isCellAvailable(cells, cell)) {
-            makeMove(cell);
+        if (!cell) return;
+
+        if (!board.isCellAvailable(cells, cell)) {
+            sounds.play("error");
+            return;
         }
+
+        makeMove(cell);
     };
 
     restart();

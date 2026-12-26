@@ -4,7 +4,7 @@ const { getMenu } = require("./menu");
 const { getMatch } = require("./match");
 const { isClicked } = require("./input");
 
-const getGame = () => {
+const getGame = (sounds) => {
     const menu = getMenu();
     let match;
 
@@ -12,7 +12,7 @@ const getGame = () => {
         const players = menu.update();
 
         if (players) {
-            match = getMatch(players);
+            match = getMatch(players, sounds);
         }
     };
 

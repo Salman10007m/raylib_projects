@@ -1,28 +1,34 @@
 const r = require("raylib");
 const { SCREEN } = require("./config");
 const { getGame } = require("./game");
+const { getSounds } = require("./sound");
 
 const running = () => !r.WindowShouldClose();
 
 const setup = () => {
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(SCREEN.width, SCREEN.height, SCREEN.title);
+    r.InitAudioDevice();
     r.SetTargetFPS(SCREEN.fps);
 
-    return getGame();
+    const sounds = getSounds();
+
+    return { game: getGame(sounds), sounds };
 };
 
-const update = (game) => {
+const update = ({ game }) => {
     game.update(r.GetFrameTime());
 };
 
-const draw = (game) => {
+const draw = ({ game }) => {
     r.BeginDrawing();
     game.draw();
     r.EndDrawing();
 };
 
-const teardown = () => {
+const teardown = ({ sounds }) => {
+    sounds.unload();
+    r.CloseAudioDevice();
     r.CloseWindow();
 };
 
