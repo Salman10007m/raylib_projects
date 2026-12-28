@@ -9,13 +9,13 @@ const getMatch = (players, sounds) => {
     let cells;
     let currentMark;
     let botTimer;
-    let wrongMove;
+    const wrongMove = {};
 
     const restart = () => {
         cells = board.createBoard();
         currentMark = "X";
         botTimer = 0;
-        wrongMove = undefined;
+        wrongMove.isWrongMove = false;
     };
 
     const playResultSound = () => {
@@ -37,7 +37,10 @@ const getMatch = (players, sounds) => {
     };
 
     const rejectMove = (cell) => {
-        wrongMove = { ...cell, timeLeft: WRONG_MOVE_TIME };
+        wrongMove.isWrongMove = true;
+        wrongMove.row = cell.row;
+        wrongMove.column = cell.column;
+        wrongMove.timeLeft = WRONG_MOVE_TIME;
         sounds.play("error");
     };
 
@@ -47,7 +50,7 @@ const getMatch = (players, sounds) => {
         wrongMove.timeLeft = wrongMove.timeLeft - dt;
 
         if (wrongMove.timeLeft <= 0) {
-            wrongMove = undefined;
+            wrongMove.isWrongMove = false;
         }
     };
 

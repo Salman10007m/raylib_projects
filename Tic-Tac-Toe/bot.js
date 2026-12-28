@@ -30,8 +30,8 @@ const getBestMove = (board) => {
         return { move, score: minimax(nextBoard, getOpponent(BOT_MARK)) };
     });
 
-    return scoredMoves.reduce((best, each) =>
-        each.score > best.score ? each : best,
+    return scoredMoves.reduce((acc, value) =>
+        value.score > acc.score ? value : acc,
     ).move;
 };
 

@@ -31,9 +31,10 @@ const drawBorderedPanel = (rect, borderColor) => {
 const drawButton = (rect, label, borderColor) => {
     const size = 22;
     const y = rect.y + (rect.height - size) / 2;
+    const centerX = rect.x + rect.width / 2;
 
     drawBorderedPanel(rect, borderColor);
-    drawCenteredText(label, rect.x + rect.width / 2, y, size, COLORS.text);
+    drawCenteredText(label, centerX, y, size, COLORS.text);
 };
 
 const drawBackground = () => {
@@ -47,7 +48,7 @@ const drawBackground = () => {
     );
 };
 
-const drawCross = ({ x, y }, size, color) => {
+const drawCross = (size, { x, y }, color) => {
     const half = size / 2;
     const thickness = size / 6;
 
@@ -66,14 +67,15 @@ const drawCross = ({ x, y }, size, color) => {
 };
 
 const drawRing = (size, center, color) => {
-    const radius = size * 0.58;
+    const radius = size * 0.6;
     const inner = radius - size / 6;
-    r.DrawRing(center, inner, radius, 0, 360, 48, color);
+
+    r.DrawRing(center, inner, radius, 0, 360, 50, color);
 };
 
 const drawMark = (mark, center, size) => {
     if (mark === "X") {
-        drawCross(center, size, COLORS.x);
+        drawCross(size, center, COLORS.x);
     }
 
     if (mark === "O") {
@@ -83,7 +85,7 @@ const drawMark = (mark, center, size) => {
 
 const drawTitle = (subtitle) => {
     drawCenteredText("TIC-TAC-TOE", CENTER_X, 90, 56, COLORS.text);
-    drawCenteredText(subtitle, CENTER_X, 165, 22, COLORS.mutedText);
+    drawCenteredText(subtitle, CENTER_X, 165, 22, COLORS.subText);
 };
 
 const drawModeChoice = () => {
@@ -101,14 +103,15 @@ const drawNameField = (name, index, isActive) => {
     const cursor = isActive ? "_" : "";
     const borderColor = isActive ? COLORS.highlight : COLORS.gridLine;
 
-    r.DrawText(label, field.x, field.y - 30, 20, COLORS.mutedText);
+    r.DrawText(label, field.x, field.y - 30, 20, COLORS.subText);
     drawBorderedPanel(field, borderColor);
     r.DrawText(`${name}${cursor}`, field.x + 18, field.y + 17, 26, COLORS.text);
 };
 
 const drawNameFields = (names, activeField) => {
     names.forEach((name, index) => {
-        drawNameField(name, index, index === activeField);
+        const isActice = index === activeField;
+        drawNameField(name, index, isActice);
     });
 };
 
@@ -192,17 +195,19 @@ const drawWinningCells = (line) => {
 const getShakenCenter = (row, column, wrongMove) => {
     const center = getCellCenter(row, column);
     const isWrong =
-        wrongMove && wrongMove.row === row && wrongMove.column === column;
+        wrongMove.isWrongMove &&
+        wrongMove.row === row &&
+        wrongMove.column === column;
 
     if (!isWrong) return center;
 
-    const shift = Math.sin(wrongMove.timeLeft * 100) * SHAKE_DISTANCE;
+    const shift = Math.sin(wrongMove.timeLeft * SHAKE_SPEED) * SHAKE_DISTANCE;
 
     return { x: center.x + shift, y: center.y };
 };
 
 const drawWrongCell = (wrongMove) => {
-    if (!wrongMove) return;
+    if (!wrongMove.isWrongMove) return;
 
     const { row, column } = wrongMove;
     const { x, y } = getShakenCenter(row, column, wrongMove);
@@ -228,7 +233,6 @@ const drawMarks = (cells, wrongMove) => {
 const drawMatch = (match) => {
     const { cells, currentMark, players, result, wrongMove } = match;
     const isTurn = (mark) => !result.isOver && mark === currentMark;
-
     drawBackground();
     drawPlayerCard(players.X, "X", 30, isTurn("X"));
     drawPlayerCard(players.O, "O", 310, isTurn("O"));

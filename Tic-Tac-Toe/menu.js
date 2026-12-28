@@ -17,7 +17,7 @@ const createPlayers = (names, isOnePlayer) => {
 
 const getMenu = () => {
     const names = ["", ""];
-    let step = "mode";
+    let window = "mode";
     let isOnePlayer = true;
     let activeField = 0;
 
@@ -26,7 +26,7 @@ const getMenu = () => {
     const chooseMode = (onePlayer) => {
         isOnePlayer = onePlayer;
         activeField = 0;
-        step = "names";
+        window = "names";
     };
 
     const updateModeChoice = () => {
@@ -54,7 +54,7 @@ const getMenu = () => {
 
     const updateNames = () => {
         if (isClicked(BUTTONS.back)) {
-            step = "mode";
+            window = "mode";
             return;
         }
 
@@ -75,7 +75,7 @@ const getMenu = () => {
 
     return {
         update: () => {
-            if (step === "mode") {
+            if (window === "mode") {
                 updateModeChoice();
                 return;
             }
@@ -84,7 +84,7 @@ const getMenu = () => {
         },
 
         draw: () => {
-            if (step === "mode") {
+            if (window === "mode") {
                 drawModeChoice();
                 return;
             }
@@ -93,7 +93,7 @@ const getMenu = () => {
         },
 
         reset: () => {
-            step = "mode";
+            window = "mode";
         },
     };
 };

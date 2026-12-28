@@ -5,12 +5,12 @@ const color = (red, green, blue, alpha = 255) => ({
     a: alpha,
 });
 
-const SCREEN = { width: 600, height: 780, title: "Tic-Tac-Toe", fps: 60 };
+const SCREEN = { width: 600, height: 800, title: "Tic-Tac-Toe", fps: 60 };
 const CELL_SIZE = 180;
 const BOARD_AREA = { x: 30, y: 170, width: 540, height: 540 };
 const BOT_DELAY = 0.6;
 const WRONG_MOVE_TIME = 0.4;
-const BOT_NAME = "Deepak";
+const BOT_NAME = "COMPUTER";
 const MAX_NAME_LENGTH = 12;
 
 const COLORS = {
@@ -19,7 +19,7 @@ const COLORS = {
     panel: color(38, 46, 84),
     gridLine: color(74, 86, 140),
     text: color(238, 240, 255),
-    mutedText: color(150, 160, 200),
+    subText: color(150, 160, 200),
     x: color(255, 107, 107),
     o: color(56, 209, 190),
     highlight: color(255, 196, 77),

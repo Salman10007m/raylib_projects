@@ -6,11 +6,15 @@ const createBoard = () => [
 
 const getOpponent = (mark) => (mark === "X" ? "O" : "X");
 
-const isCellValid = (board, { row, column }) =>
-    row >= 0 && row < board.length && column >= 0 && column < board.length;
+const isCellValid = (board, { row, column }) => {
+    return (
+        row >= 0 && row < board.length && column >= 0 && column < board.length
+    );
+};
 
-const isCellAvailable = (board, cell) =>
-    isCellValid(board, cell) && board[cell.row][cell.column] === "";
+const isCellAvailable = (board, cell) => {
+    return isCellValid(board, cell) && board[cell.row][cell.column] === "";
+};
 
 const getAvailableMoves = (board) => {
     const moves = [];
@@ -26,12 +30,19 @@ const getAvailableMoves = (board) => {
     return moves;
 };
 
-const placeMark = (board, move, mark) =>
-    board.map((cells, row) =>
-        cells.map((cell, column) =>
-            row === move.row && column === move.column ? mark : cell,
-        ),
-    );
+const placeMark = (board, move, mark) => {
+    const newBoard = board.map((row) => [...row]);
+
+    for (let row = 0; row < newBoard.length; row++) {
+        for (let column = 0; column < newBoard[row].length; column++) {
+            if (row === move.row && column === move.column) {
+                newBoard[row][column] = mark;
+            }
+        }
+    }
+
+    return newBoard;
+};
 
 module.exports = {
     createBoard,
