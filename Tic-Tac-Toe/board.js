@@ -1,27 +1,11 @@
-const createBoard = () => [
-    ["", "", ""],
-    ["", "", ""],
-    ["", "", ""],
-];
-
 const getOpponent = (mark) => (mark === "X" ? "O" : "X");
 
-const isCellValid = (board, { row, column }) => {
-    return (
-        row >= 0 && row < board.length && column >= 0 && column < board.length
-    );
-};
-
-const isCellAvailable = (board, cell) => {
-    return isCellValid(board, cell) && board[cell.row][cell.column] === "";
-};
-
-const getAvailableMoves = (board) => {
+const getAvailableMoves = (cells) => {
     const moves = [];
 
-    for (let row = 0; row < board.length; row++) {
-        for (let column = 0; column < board.length; column++) {
-            if (board[row][column] === "") {
+    for (let row = 0; row < cells.length; row++) {
+        for (let column = 0; column < cells[row].length; column++) {
+            if (cells[row][column] === "") {
                 moves.push({ row, column });
             }
         }
@@ -30,24 +14,56 @@ const getAvailableMoves = (board) => {
     return moves;
 };
 
-const placeMark = (board, move, mark) => {
-    const newBoard = board.map((row) => [...row]);
+const getNextBoard = (cells, move, mark) => {
+    const nextBoard = cells.map((row) => [...row]);
+    nextBoard[move.row][move.column] = mark;
 
-    for (let row = 0; row < newBoard.length; row++) {
-        for (let column = 0; column < newBoard[row].length; column++) {
-            if (row === move.row && column === move.column) {
-                newBoard[row][column] = mark;
-            }
+    return nextBoard;
+};
+
+const getBoard = () => {
+    const cells = [
+        ["", "", ""],
+        ["", "", ""],
+        ["", "", ""],
+    ];
+
+    const reset = () => {
+        for (const row of cells) {
+            row.fill("");
         }
-    }
+    };
 
-    return newBoard;
+    const isCellValid = ({ row, column }) => {
+        return (
+            row >= 0 &&
+            row < cells.length &&
+            column >= 0 &&
+            column < cells[row].length
+        );
+    };
+
+    const isCellAvailable = ({ row, column }) => {
+        return isCellValid({ row, column }) && cells[row][column] === "";
+    };
+
+    const placeMark = (move, mark) => {
+        if (!isCellAvailable(move)) return;
+
+        cells[move.row][move.column] = mark;
+    };
+
+    return {
+        cells,
+        reset,
+        isCellAvailable,
+        placeMark,
+    };
 };
 
 module.exports = {
-    createBoard,
+    getBoard,
     getOpponent,
-    isCellAvailable,
     getAvailableMoves,
-    placeMark,
+    getNextBoard,
 };

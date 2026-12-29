@@ -1,11 +1,10 @@
 const r = require("raylib");
 const config = require("./config");
+
 const { SCREEN, COLORS, BUTTONS, NAME_FIELDS } = config;
 const { BOARD_AREA, CELL_SIZE, BOT_NAME } = config;
 
 const CENTER_X = SCREEN.width / 2;
-const SHAKE_DISTANCE = 9;
-const SHAKE_SPEED = 60;
 
 const drawCenteredText = (text, centerX, y, size, color) => {
     const x = Math.round(centerX - r.MeasureText(text, size) / 2);
@@ -58,6 +57,7 @@ const drawCross = (size, { x, y }, color) => {
         thickness,
         color,
     );
+
     r.DrawLineEx(
         { x: x + half, y: y - half },
         { x: x - half, y: y + half },
@@ -88,11 +88,13 @@ const drawTitle = (subtitle) => {
     drawCenteredText(subtitle, CENTER_X, 165, 22, COLORS.subText);
 };
 
-const drawModeChoice = () => {
+const drawMainMenu = () => {
     drawBackground();
     drawTitle("Three in a row wins");
+
     drawMark("X", { x: 230, y: 270 }, 80);
     drawMark("O", { x: 370, y: 270 }, 80);
+
     drawButton(BUTTONS.onePlayer, "One Player", COLORS.x);
     drawButton(BUTTONS.twoPlayers, "Two Players", COLORS.o);
 };
@@ -104,21 +106,27 @@ const drawNameField = (name, index, isActive) => {
     const borderColor = isActive ? COLORS.highlight : COLORS.gridLine;
 
     r.DrawText(label, field.x, field.y - 30, 20, COLORS.subText);
+
     drawBorderedPanel(field, borderColor);
+
     r.DrawText(`${name}${cursor}`, field.x + 18, field.y + 17, 26, COLORS.text);
 };
 
 const drawNameFields = (names, activeField) => {
     names.forEach((name, index) => {
-        const isActice = index === activeField;
-        drawNameField(name, index, isActice);
+        const isActive = index === activeField;
+        drawNameField(name, index, isActive);
     });
 };
 
-const drawNameEntry = (names, activeField) => {
+const drawPlayerSetup = (names, activeField) => {
+    const subtitle =
+        names.length === 1 ? `You against ${BOT_NAME}` : "Two players";
+
     drawBackground();
-    drawTitle(names.length === 1 ? `You against ${BOT_NAME}` : "Two players");
+    drawTitle(subtitle);
     drawNameFields(names, activeField);
+
     drawButton(BUTTONS.start, "Start Game", COLORS.highlight);
     drawButton(BUTTONS.back, "Back", COLORS.gridLine);
 };
@@ -128,6 +136,12 @@ const getCellCenter = (row, column) => ({
     y: BOARD_AREA.y + row * CELL_SIZE + CELL_SIZE / 2,
 });
 
+const getMoveOffset = (row, column, move) => {
+    const isWrongCell = move.row === row && move.column === column;
+
+    return isWrongCell ? move.shakeX : 0;
+};
+
 const drawPlayerCard = (player, mark, x, isActive) => {
     const area = { x, y: 20, width: 260, height: 70 };
     const markColor = mark === "X" ? COLORS.x : COLORS.o;
@@ -135,6 +149,7 @@ const drawPlayerCard = (player, mark, x, isActive) => {
 
     drawBorderedPanel(area, borderColor);
     drawMark(mark, { x: x + 34, y: 55 }, 28);
+
     r.DrawText(player.name, x + 66, 44, 22, COLORS.text);
 };
 
@@ -146,6 +161,7 @@ const getStatus = ({ currentMark, players, result }) => {
     if (result.isOver) return "It's a draw!";
 
     const { name, isBot } = players[currentMark];
+
     return isBot ? `${name} is thinking...` : `${name}'s turn (${currentMark})`;
 };
 
@@ -167,10 +183,18 @@ const drawGrid = () => {
     for (let index = 1; index < 3; index++) {
         const x = BOARD_AREA.x + index * CELL_SIZE;
         const y = BOARD_AREA.y + index * CELL_SIZE;
+
         const top = { x, y: BOARD_AREA.y + 20 };
-        const bottom = { x, y: BOARD_AREA.y + BOARD_AREA.height - 20 };
+        const bottom = {
+            x,
+            y: BOARD_AREA.y + BOARD_AREA.height - 20,
+        };
+
         const left = { x: BOARD_AREA.x + 20, y };
-        const right = { x: BOARD_AREA.x + BOARD_AREA.width - 20, y };
+        const right = {
+            x: BOARD_AREA.x + BOARD_AREA.width - 20,
+            y,
+        };
 
         r.DrawLineEx(top, bottom, 6, COLORS.gridLine);
         r.DrawLineEx(left, right, 6, COLORS.gridLine);
@@ -181,6 +205,7 @@ const drawWinningCells = (line) => {
     line.forEach(([row, column]) => {
         const { x, y } = getCellCenter(row, column);
         const size = CELL_SIZE - 20;
+
         const rect = {
             x: x - size / 2,
             y: y - size / 2,
@@ -192,28 +217,14 @@ const drawWinningCells = (line) => {
     });
 };
 
-const getShakenCenter = (row, column, wrongMove) => {
-    const center = getCellCenter(row, column);
-    const isWrong =
-        wrongMove.isWrongMove &&
-        wrongMove.row === row &&
-        wrongMove.column === column;
+const drawWrongCell = (move) => {
+    if (!move.isWrong) return;
 
-    if (!isWrong) return center;
+    const { x, y } = getCellCenter(move.row, move.column);
+    const size = CELL_SIZE - 20;
 
-    const shift = Math.sin(wrongMove.timeLeft * SHAKE_SPEED) * SHAKE_DISTANCE;
-
-    return { x: center.x + shift, y: center.y };
-};
-
-const drawWrongCell = (wrongMove) => {
-    if (!wrongMove.isWrongMove) return;
-
-    const { row, column } = wrongMove;
-    const { x, y } = getShakenCenter(row, column, wrongMove);
-    const size = CELL_SIZE - 25;
     const rect = {
-        x: x - size / 2,
+        x: x + move.shakeX - size / 2,
         y: y - size / 2,
         width: size,
         height: size,
@@ -222,27 +233,39 @@ const drawWrongCell = (wrongMove) => {
     drawPanel(rect, COLORS.wrong);
 };
 
-const drawMarks = (cells, wrongMove) => {
+const drawMarks = (cells, move) => {
     cells.forEach((marks, row) => {
         marks.forEach((mark, column) => {
-            drawMark(mark, getShakenCenter(row, column, wrongMove), 90);
+            const center = getCellCenter(row, column);
+            const offset = getMoveOffset(row, column, move);
+
+            drawMark(mark, { x: center.x + offset, y: center.y }, 90);
         });
     });
 };
 
 const drawMatch = (match) => {
     const { cells, currentMark, players, result, wrongMove } = match;
+
     const isTurn = (mark) => !result.isOver && mark === currentMark;
+
     drawBackground();
+
     drawPlayerCard(players.X, "X", 30, isTurn("X"));
     drawPlayerCard(players.O, "O", 310, isTurn("O"));
+
     drawStatus(match);
     drawGrid();
     drawWinningCells(result.line);
     drawWrongCell(wrongMove);
     drawMarks(cells, wrongMove);
+
     drawButton(BUTTONS.restart, "Restart (R)", COLORS.gridLine);
     drawButton(BUTTONS.menu, "Main Menu (M)", COLORS.gridLine);
 };
 
-module.exports = { drawModeChoice, drawNameEntry, drawMatch };
+module.exports = {
+    drawMainMenu,
+    drawPlayerSetup,
+    drawMatch,
+};

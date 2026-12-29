@@ -12,6 +12,14 @@ const BOT_DELAY = 0.6;
 const WRONG_MOVE_TIME = 0.4;
 const BOT_NAME = "COMPUTER";
 const MAX_NAME_LENGTH = 12;
+const SHAKE_SPEED = 60;
+const SHAKE_DISTANCE = 9;
+
+const STATES = {
+    MAIN_MENU: "MAIN_MENU",
+    PLAYER_SETUP: "PLAYER_SETUP",
+    MATCH: "MATCH",
+};
 
 const COLORS = {
     backgroundTop: color(28, 34, 66),
@@ -53,4 +61,7 @@ module.exports = {
     COLORS,
     BUTTONS,
     NAME_FIELDS,
+    SHAKE_DISTANCE,
+    SHAKE_SPEED,
+    STATES,
 };

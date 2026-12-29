@@ -1,54 +1,21 @@
-const r = require("raylib");
-const { BUTTONS } = require("./config");
-const { getMenu } = require("./menu");
-const { getMatch } = require("./match");
-const { isClicked } = require("./input");
+const { getStateMachine } = require("./state_machine");
+const { STATES } = require("./config");
+const { getMainMenu } = require("./states/main_menu");
+const { getPlayerSetup } = require("./states/player_setup");
+const { getMatch } = require("./states/match");
 
 const getGame = (sounds) => {
-    const menu = getMenu();
-    let match;
-
-    const updateMenu = () => {
-        const players = menu.update();
-
-        if (players) {
-            match = getMatch(players, sounds);
-        }
+    const states = {
+        [STATES.MAIN_MENU]: getMainMenu(),
+        [STATES.PLAYER_SETUP]: getPlayerSetup(),
+        [STATES.MATCH]: getMatch(sounds),
     };
 
-    const updateMatch = (dt) => {
-        if (r.IsKeyPressed(r.KEY_M) || isClicked(BUTTONS.menu)) {
-            match = undefined;
-            menu.reset();
-            return;
-        }
-
-        if (r.IsKeyPressed(r.KEY_R) || isClicked(BUTTONS.restart)) {
-            match.restart();
-            return;
-        }
-
-        match.update(dt);
-    };
+    const stateMachine = getStateMachine(states, STATES.MAIN_MENU);
 
     return {
-        update: (dt) => {
-            if (match) {
-                updateMatch(dt);
-                return;
-            }
-
-            updateMenu();
-        },
-
-        draw: () => {
-            if (match) {
-                match.draw();
-                return;
-            }
-
-            menu.draw();
-        },
+        update: (dt) => stateMachine.update(dt),
+        draw: () => stateMachine.draw(),
     };
 };
 
