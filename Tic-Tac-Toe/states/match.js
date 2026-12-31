@@ -7,12 +7,12 @@ const {
     STATES,
 } = require("../config");
 
+const r = require("raylib");
 const { getBoard, getOpponent } = require("../board");
 const { getResult } = require("../win_checker");
 const { getBestMove } = require("../bot");
 const { getClickedCell, isClicked } = require("../input");
 const { drawMatch } = require("../drawing");
-const r = require("raylib");
 
 const getMatch = (sounds) => {
     const board = getBoard();
@@ -22,11 +22,11 @@ const getMatch = (sounds) => {
     let currentMark;
     let botTimer;
 
-    const move = {
+    const wrongMove = {
         isWrong: false,
         row: 0,
         column: 0,
-        timeLeft: 0,
+        shakeTimer: 0,
         shakeX: 0,
     };
 
@@ -35,10 +35,6 @@ const getMatch = (sounds) => {
 
         currentMark = "X";
         botTimer = 0;
-
-        move.isWrong = false;
-        move.timeLeft = 0;
-        move.shakeX = 0;
     };
 
     const playMoveSound = () => {
@@ -62,27 +58,32 @@ const getMatch = (sounds) => {
     };
 
     const handleInvalidMove = (cell) => {
-        move.isWrong = true;
-        move.row = cell.row;
-        move.column = cell.column;
-        move.timeLeft = WRONG_MOVE_TIME;
-        move.shakeX = 0;
+        wrongMove.isWrong = true;
+        wrongMove.row = cell.row;
+        wrongMove.column = cell.column;
+        wrongMove.shakeTimer = WRONG_MOVE_TIME;
+        wrongMove.shakeX = 0;
 
         sounds.play("error");
     };
 
+    const resetWrongMove = (wrongMove) => {
+        wrongMove.isWrong = false;
+        wrongMove.shakeX = 0;
+    };
+
     const updateMoveError = (dt) => {
-        if (!move.isWrong) return;
+        if (!wrongMove.isWrong) return;
 
-        move.timeLeft -= dt;
+        wrongMove.shakeTimer -= dt;
 
-        if (move.timeLeft <= 0) {
-            move.isWrong = false;
-            move.shakeX = 0;
+        if (wrongMove.shakeTimer <= 0) {
+            resetWrongMove(wrongMove);
             return;
         }
 
-        move.shakeX = Math.sin(move.timeLeft * SHAKE_SPEED) * SHAKE_DISTANCE;
+        wrongMove.shakeX =
+            Math.sin(wrongMove.shakeTimer * SHAKE_SPEED) * SHAKE_DISTANCE;
     };
 
     const updateBotTurn = (dt) => {
@@ -106,7 +107,7 @@ const getMatch = (sounds) => {
         placeMove(cell);
     };
 
-    const update = (dt, changeState) => {
+    const update = (changeState, dt) => {
         updateMoveError(dt);
 
         if (r.IsKeyPressed(r.KEY_M) || isClicked(BUTTONS.menu)) {
@@ -137,7 +138,7 @@ const getMatch = (sounds) => {
             currentMark,
             players,
             result,
-            wrongMove: move,
+            wrongMove,
         });
     };
 

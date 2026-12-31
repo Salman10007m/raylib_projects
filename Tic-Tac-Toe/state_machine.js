@@ -1,18 +1,16 @@
 const getStateMachine = (states, initialState) => {
     let currentState = states[initialState];
 
-    const changeState = (name, data) => {
-        const nextState = states[name];
+    const changeState = (state, data) => {
+        const nextState = states[state];
 
         currentState = nextState;
         currentState.init(data);
     };
 
-    currentState.init();
-
     return {
         changeState,
-        update: (dt) => currentState.update(dt, changeState),
+        update: (dt) => currentState.update(changeState, dt),
         draw: () => currentState.draw(),
     };
 };

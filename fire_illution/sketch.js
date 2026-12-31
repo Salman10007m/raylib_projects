@@ -14,7 +14,7 @@ const getRandomValue = function (min, max) {
 
 const getRandomVelocity = function () {
     const angle = getRandomValue(0, Math.PI * 2);
-    const speed = getRandomValue(100, 300);
+    const speed = getRandomValue(200, 300);
 
     const x = speed * Math.cos(angle);
     const y = speed * Math.sin(angle);

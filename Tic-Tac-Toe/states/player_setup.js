@@ -22,15 +22,13 @@ const getPlayerSetup = () => {
     let isOnePlayer;
     let activeField = 0;
 
-    const getFieldCount = () => Number(!isOnePlayer) + 1;
+    const getFieldCount = () => (isOnePlayer ? 1 : 2);
 
     const selectField = () => {
         const fields = NAME_FIELDS.slice(0, getFieldCount());
         const clickedField = fields.findIndex(isClicked);
 
-        if (clickedField !== -1) {
-            activeField = clickedField;
-        }
+        activeField = clickedField !== -1 ? clickedField : activeField;
 
         if (r.IsKeyPressed(r.KEY_TAB)) {
             activeField = (activeField + 1) % getFieldCount();
@@ -57,7 +55,7 @@ const getPlayerSetup = () => {
         activeField++;
     };
 
-    const update = (dt, changeState) => {
+    const update = (changeState) => {
         if (isClicked(BUTTONS.back)) {
             changeState(STATES.MAIN_MENU);
             return;

@@ -3,7 +3,7 @@ const { isClicked } = require("../input");
 const { drawMainMenu } = require("../drawing");
 
 const getMainMenu = () => {
-    const update = (dt, changeState) => {
+    const update = (changeState) => {
         if (isClicked(BUTTONS.onePlayer)) {
             changeState(STATES.PLAYER_SETUP, { isOnePlayer: true });
             return;

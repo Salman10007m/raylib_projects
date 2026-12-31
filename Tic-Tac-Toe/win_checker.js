@@ -46,6 +46,7 @@ const WINNING_LINES = [
 const isWinningLine = (board, line) => {
     const [[firstRow, firstColumn]] = line;
     const mark = board[firstRow][firstColumn];
+
     return (
         mark !== "" &&
         line.every(([row, column]) => board[row][column] === mark)

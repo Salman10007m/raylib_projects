@@ -5,6 +5,8 @@ const { SCREEN, COLORS, BUTTONS, NAME_FIELDS } = config;
 const { BOARD_AREA, CELL_SIZE, BOT_NAME } = config;
 
 const CENTER_X = SCREEN.width / 2;
+const CROSS = "X";
+const CIRCLE = "O";
 
 const drawCenteredText = (text, centerX, y, size, color) => {
     const x = Math.round(centerX - r.MeasureText(text, size) / 2);
@@ -29,11 +31,11 @@ const drawBorderedPanel = (rect, borderColor) => {
 
 const drawButton = (rect, label, borderColor) => {
     const size = 22;
-    const y = rect.y + (rect.height - size) / 2;
+    const centerY = rect.y + (rect.height - size) / 2;
     const centerX = rect.x + rect.width / 2;
 
     drawBorderedPanel(rect, borderColor);
-    drawCenteredText(label, centerX, y, size, COLORS.text);
+    drawCenteredText(label, centerX, centerY, size, COLORS.text);
 };
 
 const drawBackground = () => {
@@ -74,11 +76,11 @@ const drawRing = (size, center, color) => {
 };
 
 const drawMark = (mark, center, size) => {
-    if (mark === "X") {
+    if (mark === CROSS) {
         drawCross(size, center, COLORS.x);
     }
 
-    if (mark === "O") {
+    if (mark === CIRCLE) {
         drawRing(size, center, COLORS.o);
     }
 };
@@ -92,8 +94,8 @@ const drawMainMenu = () => {
     drawBackground();
     drawTitle("Three in a row wins");
 
-    drawMark("X", { x: 230, y: 270 }, 80);
-    drawMark("O", { x: 370, y: 270 }, 80);
+    drawMark(CROSS, { x: 230, y: 270 }, 80);
+    drawMark(CIRCLE, { x: 370, y: 270 }, 80);
 
     drawButton(BUTTONS.onePlayer, "One Player", COLORS.x);
     drawButton(BUTTONS.twoPlayers, "Two Players", COLORS.o);
@@ -106,9 +108,7 @@ const drawNameField = (name, index, isActive) => {
     const borderColor = isActive ? COLORS.highlight : COLORS.gridLine;
 
     r.DrawText(label, field.x, field.y - 30, 20, COLORS.subText);
-
     drawBorderedPanel(field, borderColor);
-
     r.DrawText(`${name}${cursor}`, field.x + 18, field.y + 17, 26, COLORS.text);
 };
 
@@ -144,7 +144,7 @@ const getMoveOffset = (row, column, move) => {
 
 const drawPlayerCard = (player, mark, x, isActive) => {
     const area = { x, y: 20, width: 260, height: 70 };
-    const markColor = mark === "X" ? COLORS.x : COLORS.o;
+    const markColor = mark === CROSS ? COLORS.x : COLORS.o;
     const borderColor = isActive ? markColor : COLORS.panel;
 
     drawBorderedPanel(area, borderColor);
@@ -183,28 +183,31 @@ const drawGrid = () => {
     for (let index = 1; index < 3; index++) {
         const x = BOARD_AREA.x + index * CELL_SIZE;
         const y = BOARD_AREA.y + index * CELL_SIZE;
+        const padding = 20;
+        const thickness = 6;
 
-        const top = { x, y: BOARD_AREA.y + 20 };
+        const top = { x, y: BOARD_AREA.y + padding };
         const bottom = {
             x,
-            y: BOARD_AREA.y + BOARD_AREA.height - 20,
+            y: BOARD_AREA.y + BOARD_AREA.height - padding,
         };
 
-        const left = { x: BOARD_AREA.x + 20, y };
+        const left = { x: BOARD_AREA.x + padding, y };
         const right = {
-            x: BOARD_AREA.x + BOARD_AREA.width - 20,
+            x: BOARD_AREA.x + BOARD_AREA.width - padding,
             y,
         };
 
-        r.DrawLineEx(top, bottom, 6, COLORS.gridLine);
-        r.DrawLineEx(left, right, 6, COLORS.gridLine);
+        r.DrawLineEx(top, bottom, thickness, COLORS.gridLine);
+        r.DrawLineEx(left, right, thickness, COLORS.gridLine);
     }
 };
 
 const drawWinningCells = (line) => {
     line.forEach(([row, column]) => {
         const { x, y } = getCellCenter(row, column);
-        const size = CELL_SIZE - 20;
+        const sizeOffset = 20;
+        const size = CELL_SIZE - sizeOffset;
 
         const rect = {
             x: x - size / 2,
@@ -221,7 +224,8 @@ const drawWrongCell = (move) => {
     if (!move.isWrong) return;
 
     const { x, y } = getCellCenter(move.row, move.column);
-    const size = CELL_SIZE - 20;
+    const sizeOffset = 20;
+    const size = CELL_SIZE - sizeOffset;
 
     const rect = {
         x: x + move.shakeX - size / 2,
@@ -251,8 +255,8 @@ const drawMatch = (match) => {
 
     drawBackground();
 
-    drawPlayerCard(players.X, "X", 30, isTurn("X"));
-    drawPlayerCard(players.O, "O", 310, isTurn("O"));
+    drawPlayerCard(players.X, CROSS, 30, isTurn(CROSS));
+    drawPlayerCard(players.O, CIRCLE, 310, isTurn(CIRCLE));
 
     drawStatus(match);
     drawGrid();
